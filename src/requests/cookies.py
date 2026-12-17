@@ -301,19 +301,11 @@ class RequestsCookieJar(CookieJar, MutableMapping[str, str | None]):  # type: ig
 
     def list_domains(self) -> list[str]:
         """Utility method to list all the domains in the jar."""
-        domains: list[str] = []
-        for cookie in iter(self):
-            if cookie.domain not in domains:
-                domains.append(cookie.domain)
-        return domains
+        return list(dict.fromkeys(cookie.domain for cookie in self))
 
     def list_paths(self) -> list[str]:
         """Utility method to list all the paths in the jar."""
-        paths: list[str] = []
-        for cookie in iter(self):
-            if cookie.path not in paths:
-                paths.append(cookie.path)
-        return paths
+        return list(dict.fromkeys(cookie.path for cookie in self))
 
     def multiple_domains(self) -> bool:
         """Returns True if there are multiple domains in the jar.

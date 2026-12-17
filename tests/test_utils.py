@@ -217,13 +217,17 @@ class TestUnquoteHeaderValue:
         assert unquote_header_value('"\\\\Comp\\Res"', True) == "\\\\Comp\\Res"
 
 
+@pytest.mark.usefixtures("proxy_environment")
 class TestGetEnvironProxies:
     """Ensures that IP addresses are correctly matches with ranges
     in no_proxy variable.
     """
 
-    @pytest.fixture(autouse=True, params=["no_proxy", "NO_PROXY"])
-    def no_proxy(self, request, monkeypatch):
+    @pytest.fixture(params=["no_proxy", "NO_PROXY"])
+    def proxy_environment(self, request, monkeypatch):
+        for name in ("no_proxy", "NO_PROXY", "REQUEST_METHOD"):
+            monkeypatch.delenv(name, raising=False)
+        monkeypatch.setenv("http_proxy", "http://proxy.example.com:3128/")
         monkeypatch.setenv(
             request.param, "192.168.0.0/24,127.0.0.1,localhost.localdomain,172.16.1.1"
         )
@@ -274,10 +278,9 @@ class TestGetEnvironProxies:
             "http://localhost.localdomain:5000/v1.0/",
         ),
     )
-    def test_not_bypass_no_proxy_keyword(self, url, monkeypatch):
+    def test_not_bypass_no_proxy_keyword(self, url):
         # This is testing that the 'no_proxy' argument overrides the
         # environment variable 'no_proxy'
-        monkeypatch.setenv("http_proxy", "http://proxy.example.com:3128/")
         no_proxy = "192.168.1.1,requests.com"
         assert get_environ_proxies(url, no_proxy=no_proxy) != {}
 

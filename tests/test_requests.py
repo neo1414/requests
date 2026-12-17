@@ -1364,9 +1364,8 @@ class TestRequests:
         jar.set(key1, value1)
 
         keys = jar.keys()
-        assert keys == list(keys)
-        # make sure one can use keys multiple times
-        assert list(keys) == list(keys)
+        assert isinstance(keys, list)
+        assert keys == [key, key1]
 
     def test_cookie_as_dict_values(self):
         key = "some_cookie"
@@ -1380,9 +1379,8 @@ class TestRequests:
         jar.set(key1, value1)
 
         values = jar.values()
-        assert values == list(values)
-        # make sure one can use values multiple times
-        assert list(values) == list(values)
+        assert isinstance(values, list)
+        assert values == [value, value1]
 
     def test_cookie_as_dict_items(self):
         key = "some_cookie"
@@ -1396,9 +1394,20 @@ class TestRequests:
         jar.set(key1, value1)
 
         items = jar.items()
-        assert items == list(items)
-        # make sure one can use items multiple times
-        assert list(items) == list(items)
+        assert isinstance(items, list)
+        assert items == [(key, value), (key1, value1)]
+
+    def test_cookie_lists_unique_domains_and_paths_in_order(self):
+        jar = requests.cookies.RequestsCookieJar()
+        assert jar.list_domains() == []
+        assert jar.list_paths() == []
+
+        jar.set("first", "1", domain="z.example", path="/z")
+        jar.set("second", "2", domain="a.example", path="/a")
+        jar.set("third", "3", domain="z.example", path="/z")
+
+        assert jar.list_domains() == ["z.example", "a.example"]
+        assert jar.list_paths() == ["/z", "/a"]
 
     def test_cookie_duplicate_names_different_domains(self):
         key = "some_cookie"
